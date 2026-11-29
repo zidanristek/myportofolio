@@ -65,7 +65,17 @@ INSTALLED_APPS = [
 
     'main',
     'rest_framework',
+    'rest_framework.authtoken',
 ]
+
+# Browser pages keep using the session cookie; the Flutter app sends
+# "Authorization: Token <key>" because it has no cookie jar or CSRF token.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
+    ],
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
