@@ -70,10 +70,13 @@ INSTALLED_APPS = [
 
 # Browser pages keep using the session cookie; the Flutter app sends
 # "Authorization: Token <key>" because it has no cookie jar or CSRF token.
+# Token comes first because DRF takes the 401 header from the first class:
+# with Session first, a revoked token answers 403 and the app cannot tell
+# that it has to log in again.
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ],
 }
 
