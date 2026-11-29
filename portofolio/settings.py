@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'main',
     'rest_framework',
     'rest_framework.authtoken',
+    'corsheaders',
 ]
 
 # Browser pages keep using the session cookie; the Flutter app sends
@@ -73,6 +74,12 @@ INSTALLED_APPS = [
 # Token comes first because DRF takes the 401 header from the first class:
 # with Session first, a revoked token answers 403 and the app cannot tell
 # that it has to log in again.
+# `flutter run -d chrome` serves the app from localhost on a random port,
+# so the browser needs CORS to call this API. Only /api/ is opened, and no
+# cookies are allowed across origins because the app sends a token instead.
+CORS_ALLOWED_ORIGIN_REGEXES = [r'^http://(localhost|127\.0\.0\.1)(:\d+)?$']
+CORS_URLS_REGEX = r'^/api/.*$'
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
@@ -84,6 +91,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',  # must sit above CommonMiddleware
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
